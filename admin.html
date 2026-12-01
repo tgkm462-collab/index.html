@@ -43,7 +43,16 @@
             </select>
             <input type="text" id="author" placeholder="Nama Penulis" value="Redaksi" class="border p-2.5 rounded-lg text-sm" />
           </div>
-          <input type="url" id="imageUrl" placeholder="URL Gambar Sampul (opsional, https://...)" class="w-full border p-2.5 rounded-lg text-sm" />
+
+          <!-- Input Gambar: Upload File atau URL -->
+          <div class="space-y-2 border p-3 rounded-lg bg-slate-50">
+            <label class="block text-xs font-semibold text-slate-700">Gambar Sampul (Opsional)</label>
+            <input type="file" id="imageFile" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+            <input type="text" id="imageUrl" placeholder="Atau tempel URL Gambar langsung (https://...)" class="w-full border bg-white p-2 rounded-lg text-sm" />
+            <p id="img-status" class="text-[11px] text-slate-500"></p>
+            <img id="img-preview" class="hidden w-full max-h-48 object-cover rounded-lg border bg-white" alt="Pratinjau Gambar" />
+          </div>
+
           <textarea id="content" rows="7" placeholder="Isi lengkap berita..." required class="w-full border p-2.5 rounded-lg text-sm"></textarea>
           <button type="submit" id="submit-btn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg text-sm">Terbitkan Sekarang</button>
         </form>
@@ -79,6 +88,96 @@
     const loginBox = document.getElementById("login-box");
     const adminPanel = document.getElementById("admin-panel");
     const logoutBtn = document.getElementById("logout-btn");
+    const imageFileInput = document.getElementById("imageFile");
+    const imageUrlInput = document.getElementById("imageUrl");
+    const imgPreview = document.getElementById("img-preview");
+    const imgStatus = document.getElementById("img-status");
+
+    let compressedBase64Image = "";
+
+    function normalizeImageUrl(url) {
+      if (!url) return "";
+      const clean = url.trim();
+      const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      }
+      return clean;
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => reject(new Error("File bukan gambar yang valid."));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => reject(new Error("Gagal membaca file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    imageFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        compressedBase64Image = "";
+        updatePreview();
+        return;
+      }
+      imgStatus.textContent = "Memproses gambar...";
+      imgStatus.className = "text-[11px] text-slate-500";
+      try {
+        compressedBase64Image = await compressImageFile(file);
+        imageUrlInput.value = "";
+        imgStatus.textContent = "Gambar siap diunggah.";
+        imgStatus.className = "text-[11px] text-emerald-700";
+        updatePreview();
+      } catch (err) {
+        compressedBase64Image = "";
+        imgStatus.textContent = err.message;
+        imgStatus.className = "text-[11px] text-red-600";
+        updatePreview();
+      }
+    });
+
+    imageUrlInput.addEventListener("input", () => {
+      if (imageUrlInput.value.trim()) {
+        compressedBase64Image = "";
+        imageFileInput.value = "";
+      }
+      updatePreview();
+    });
+
+    function updatePreview() {
+      const src = compressedBase64Image || normalizeImageUrl(imageUrlInput.value);
+      if (!src) {
+        imgPreview.classList.add("hidden");
+        imgPreview.removeAttribute("src");
+        imgStatus.textContent = "";
+        return;
+      }
+      imgPreview.src = src;
+      imgPreview.classList.remove("hidden");
+      imgPreview.onload = () => {
+        imgStatus.textContent = "Gambar valid dan siap ditampilkan.";
+        imgStatus.className = "text-[11px] text-emerald-700";
+      };
+      imgPreview.onerror = () => {
+        imgPreview.classList.add("hidden");
+        imgStatus.textContent = "URL gambar gagal dimuat atau diblokir. Gunakan URL gambar langsung atau pilih file dari perangkat.";
+        imgStatus.className = "text-[11px] text-red-600";
+      };
+    }
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -110,16 +209,20 @@
       btn.disabled = true;
       btn.textContent = "Menerbitkan...";
 
+      const finalImageUrl = compressedBase64Image || normalizeImageUrl(imageUrlInput.value);
+
       try {
         await addDoc(collection(db, "articles"), {
           title: document.getElementById("title").value,
           category: document.getElementById("category").value,
           author: document.getElementById("author").value,
-          imageUrl: document.getElementById("imageUrl").value.trim(),
+          imageUrl: finalImageUrl,
           content: document.getElementById("content").value,
           createdAt: serverTimestamp()
         });
         e.target.reset();
+        compressedBase64Image = "";
+        updatePreview();
         alert("Berita berhasil diterbitkan!");
         loadAdminArticles();
       } catch (err) {
