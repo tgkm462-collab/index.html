@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#073b32">
+<meta name="description" content="Panel manajemen redaksi Kabar Aceh.">
 <title>Admin — Kabar Aceh</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -12,6 +13,7 @@ body{font-family:Arial,sans-serif}
 button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
+
 <body class="bg-slate-100 text-slate-800">
 
 <header class="bg-slate-900 text-white px-4 py-4">
@@ -32,11 +34,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="login-box" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow-sm border">
 <h2 class="text-xl font-bold mb-2">Masuk Redaksi</h2>
 <p class="text-sm text-slate-500 mb-5">Masuk menggunakan akun yang telah didaftarkan oleh administrator.</p>
+
 <form id="login-form" class="space-y-3">
 <input id="email" type="email" placeholder="Email" required autocomplete="username" class="w-full border p-3 rounded-lg text-sm">
 <input id="password" type="password" placeholder="Kata sandi" required autocomplete="current-password" class="w-full border p-3 rounded-lg text-sm">
 <button id="login-btn" type="submit" class="w-full bg-emerald-700 text-white font-semibold py-3 rounded-lg">Masuk</button>
 </form>
+
 <p id="login-err" role="alert" class="text-sm text-red-600 mt-3 whitespace-pre-line"></p>
 </section>
 
@@ -51,6 +55,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div class="bg-white p-5 rounded-xl shadow-sm border">
 <h2 id="form-heading" class="text-lg font-bold mb-4">Tulis Berita Baru</h2>
+
 <form id="post-form" class="space-y-4">
 <input type="hidden" id="edit-id">
 
@@ -74,6 +79,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <option value="Opini">Opini</option>
 </select>
 </div>
+
 <div>
 <label class="block text-sm font-semibold mb-1">Nama Penulis</label>
 <input id="author" type="text" required maxlength="100" placeholder="Nama penulis" class="w-full border p-3 rounded-lg text-sm">
@@ -98,6 +104,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button type="submit" id="submit-btn" class="flex-1 bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg">Kirim Berita</button>
 <button type="button" id="cancel-edit" class="hidden bg-slate-200 px-4 py-3 rounded-lg font-semibold">Batal Edit</button>
 </div>
+
 <p id="form-message" class="text-sm"></p>
 </form>
 </div>
@@ -124,18 +131,31 @@ button:disabled{opacity:.55;cursor:not-allowed}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 
 import {
- getAuth, signInWithEmailAndPassword, onAuthStateChanged,
- signOut, setPersistence, browserLocalPersistence
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut,
+ setPersistence,
+ browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
 import {
- getFirestore, collection, addDoc, getDocs, getDoc,
- updateDoc, deleteDoc, doc, query, where, serverTimestamp
+ getFirestore,
+ collection,
+ addDoc,
+ getDocs,
+ getDoc,
+ updateDoc,
+ deleteDoc,
+ doc,
+ query,
+ where,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-/* FIREBASE */
+/* KONFIGURASI FIREBASE */
 const firebaseConfig = {
- apiKey:"AIzaSyAuuS4oDaeaHuvnmFYw_tdDg9ATrv3ad8",
+ apiKey:"AIzaSyAuuS4oDaeaHuvnmFYw_tdDg9ATrv3ad-8",
  authDomain:"kabar-aceh.firebaseapp.com",
  projectId:"kabar-aceh",
  storageBucket:"kabar-aceh.firebasestorage.app",
@@ -157,6 +177,7 @@ const CLOUDINARY_UPLOAD_PRESET = "ISI_PRESET_CLOUDINARY";
 
 /* ELEMEN */
 const $ = id => document.getElementById(id);
+
 const loginBox = $("login-box");
 const adminPanel = $("admin-panel");
 const logoutBtn = $("logout-btn");
@@ -169,7 +190,6 @@ let currentRole = null;
 let selectedImageUrl = "";
 let previewObjectUrl = "";
 let articleCache = [];
-let authReady = false;
 
 /* PESAN ERROR FIREBASE */
 function readableAuthError(error){
@@ -182,26 +202,32 @@ function readableAuthError(error){
   "auth/invalid-credential":"Email atau kata sandi salah. Periksa kembali akun Anda.",
   "auth/invalid-login-credentials":"Email atau kata sandi salah.",
   "auth/user-disabled":"Akun ini telah dinonaktifkan di Firebase.",
-  "auth/too-many-requests":"Terlalu banyak percobaan login. Tunggu beberapa saat lalu coba kembali.",
+  "auth/too-many-requests":"Terlalu banyak percobaan login. Tunggu beberapa saat.",
   "auth/network-request-failed":"Koneksi internet bermasalah. Periksa jaringan HP.",
   "auth/operation-not-allowed":"Metode login Email/Password belum diaktifkan di Firebase Authentication.",
   "auth/unauthorized-domain":"Domain website belum diizinkan di Firebase Authentication.",
   "auth/invalid-api-key":"API Key Firebase tidak valid. Periksa konfigurasi Firebase.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"API Key ditolak Firebase. Periksa kembali konfigurasi API Key dan proyek Firebase.",
   "auth/app-not-authorized":"Website belum diizinkan menggunakan proyek Firebase ini.",
   "auth/internal-error":"Terjadi kesalahan internal Firebase. Coba kembali."
  };
 
  return (messages[code] || error?.message || "Kesalahan tidak diketahui.")
-        + "\nKode: " + (code || "tidak tersedia");
+  + "\nKode: " + (code || "tidak tersedia");
 }
 
 /* PENGAMAN HTML */
 function escapeHTML(value){
  return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
  })[c]);
 }
 
+/* PESAN FORM */
 function showFormMessage(text,type="info"){
  $("form-message").textContent = text;
  $("form-message").className = "text-sm mt-2 " +
@@ -226,7 +252,22 @@ async function showUserPanel(user){
  currentUser = user;
  $("login-err").textContent = "";
 
- const role = await checkUserRole(user);
+ let role;
+
+ try{
+  role = await checkUserRole(user);
+ }catch(error){
+  console.error("Pemeriksaan peran gagal:",error);
+  $("login-err").textContent =
+   "Login Firebase berhasil, tetapi pemeriksaan peran gagal.\n" +
+   readableAuthError(error) +
+   "\nUID akun: " + user.uid +
+   "\nPeriksa Firestore Rules.";
+  loginBox.classList.remove("hidden");
+  adminPanel.classList.add("hidden");
+  logoutBtn.classList.add("hidden");
+  return;
+ }
 
  if(!role){
   await signOut(auth);
@@ -236,13 +277,17 @@ async function showUserPanel(user){
  }
 
  currentRole = role;
+
  loginBox.classList.add("hidden");
  adminPanel.classList.remove("hidden");
  logoutBtn.classList.remove("hidden");
 
  $("user-email").textContent = user.email || "Pengguna";
  $("user-role").textContent = role === "admin" ? "Administrator" : "Wartawan";
- $("author").value = role === "admin" ? "Redaksi" : (user.displayName || user.email || "Wartawan");
+
+ $("author").value = role === "admin"
+  ? "Redaksi"
+  : (user.displayName || user.email || "Wartawan");
 
  $("panel-message").textContent = role === "admin"
   ? "Anda memiliki akses pengelolaan redaksi."
@@ -268,7 +313,6 @@ onAuthStateChanged(auth,async user=>{
   loginBox.classList.remove("hidden");
   adminPanel.classList.add("hidden");
   logoutBtn.classList.add("hidden");
-  authReady = true;
   return;
  }
 
@@ -278,13 +322,11 @@ onAuthStateChanged(auth,async user=>{
   console.error("Pemeriksaan akun gagal:",error);
   $("login-err").textContent =
    "Akun terdeteksi, tetapi pemeriksaan akses gagal.\n" +
-   readableAuthError(error) +
-   "\nPeriksa Firestore Rules dan koneksi Firebase.";
+   readableAuthError(error);
   loginBox.classList.remove("hidden");
   adminPanel.classList.add("hidden");
   logoutBtn.classList.add("hidden");
  }
- authReady = true;
 });
 
 /* LOGIN */
@@ -314,6 +356,7 @@ $("login-form").addEventListener("submit",async e=>{
 /* LOGOUT */
 logoutBtn.addEventListener("click",async()=>{
  if(!confirm("Apakah Anda ingin keluar?")) return;
+
  try{
   await signOut(auth);
  }catch(error){
@@ -371,6 +414,7 @@ imageFileInput.addEventListener("change",()=>{
  imgPreview.src = previewObjectUrl;
  imgPreview.classList.remove("hidden");
  $("remove-image").classList.remove("hidden");
+
  imgStatus.textContent = "Foto siap diunggah.";
  imgStatus.className = "text-xs text-emerald-700";
 });
@@ -378,6 +422,7 @@ imageFileInput.addEventListener("change",()=>{
 /* UPLOAD CLOUDINARY */
 async function uploadImageToCloudinary(){
  const file = imageFileInput.files?.[0];
+
  if(!file) return selectedImageUrl;
 
  if(CLOUDINARY_UPLOAD_PRESET === "ISI_PRESET_CLOUDINARY"){
@@ -399,12 +444,18 @@ async function uploadImageToCloudinary(){
 
  const result = await response.json();
 
- if(!response.ok) throw new Error(result.error?.message || "Upload foto gagal.");
- if(!result.secure_url) throw new Error("Cloudinary tidak memberikan alamat foto.");
+ if(!response.ok){
+  throw new Error(result.error?.message || "Upload foto gagal.");
+ }
+
+ if(!result.secure_url){
+  throw new Error("Cloudinary tidak memberikan alamat foto.");
+ }
 
  selectedImageUrl = result.secure_url;
  imgStatus.textContent = "Foto berhasil diunggah.";
  imgStatus.className = "text-xs text-emerald-700";
+
  return selectedImageUrl;
 }
 
@@ -415,8 +466,10 @@ function resetForm(){
  clearImage();
 
  $("form-heading").textContent = "Tulis Berita Baru";
+
  $("submit-btn").textContent =
   currentRole === "admin" ? "Terbitkan Berita" : "Kirim untuk Persetujuan";
+
  $("cancel-edit").classList.add("hidden");
 
  $("author").value = currentRole === "admin"
@@ -427,6 +480,7 @@ function resetForm(){
 /* SIMPAN BERITA */
 $("post-form").addEventListener("submit",async e=>{
  e.preventDefault();
+
  if(!currentUser || !currentRole) return;
 
  const btn = $("submit-btn");
@@ -457,6 +511,7 @@ $("post-form").addEventListener("submit",async e=>{
 
   if(editId){
    const article = articleCache.find(a=>a.id===editId);
+
    if(!article) throw new Error("Artikel tidak ditemukan.");
 
    if(currentRole==="wartawan" &&
@@ -465,7 +520,9 @@ $("post-form").addEventListener("submit",async e=>{
    }
 
    await updateDoc(doc(db,"artikel",editId),articleData);
+
    showFormMessage("Artikel berhasil diperbarui.","success");
+
   }else{
    articleData.createdAt = serverTimestamp();
    articleData.authorUid = currentUser.uid;
@@ -474,21 +531,25 @@ $("post-form").addEventListener("submit",async e=>{
    await addDoc(collection(db,"artikel"),articleData);
 
    showFormMessage(
-    currentRole==="admin" ? "Berita berhasil diterbitkan." :
-    "Berita berhasil dikirim dan menunggu persetujuan admin.",
+    currentRole==="admin"
+     ? "Berita berhasil diterbitkan."
+     : "Berita berhasil dikirim dan menunggu persetujuan admin.",
     "success"
    );
   }
 
   resetForm();
   await loadAdminArticles();
+
  }catch(error){
   console.error("SIMPAN ARTIKEL:",error);
   showFormMessage("Gagal menyimpan berita: "+error.message,"error");
+
  }finally{
   btn.disabled = false;
   btn.textContent = currentRole==="admin"
-   ? "Terbitkan Berita" : "Kirim untuk Persetujuan";
+   ? "Terbitkan Berita"
+   : "Kirim untuk Persetujuan";
  }
 });
 
@@ -510,10 +571,14 @@ async function loadAdminArticles(){
     collection(db,"artikel"),
     where("authorUid","==",currentUser.uid)
    );
+
    snapshot = await getDocs(ownQuery);
   }
 
-  articleCache = snapshot.docs.map(s=>({id:s.id,...s.data()}));
+  articleCache = snapshot.docs.map(s=>({
+   id:s.id,
+   ...s.data()
+  }));
 
   articleCache.sort((a,b)=>{
    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
@@ -523,20 +588,29 @@ async function loadAdminArticles(){
 
   if(currentRole==="admin"){
    const pending = articleCache.filter(a=>a.status==="pending");
-   const published = articleCache.filter(a=>a.status==="published" || !a.status);
+
+   const published = articleCache.filter(a=>
+    a.status==="published" || !a.status
+   );
 
    pendingList.innerHTML = pending.map(renderPendingArticle).join("") ||
     "<p class='text-sm text-slate-400 py-3'>Tidak ada berita yang menunggu persetujuan.</p>";
 
    publishedList.innerHTML = published.map(renderPublishedArticle).join("") ||
     "<p class='text-sm text-slate-400 py-3'>Belum ada artikel terbit.</p>";
+
   }else{
    ownList.innerHTML = articleCache.map(renderOwnArticle).join("") ||
     "<p class='text-sm text-slate-400 py-3'>Anda belum mengirim berita.</p>";
   }
+
  }catch(error){
   console.error("MUAT ARTIKEL:",error);
-  const target = currentRole==="admin" ? publishedList : ownList;
+
+  const target = currentRole==="admin"
+   ? publishedList
+   : ownList;
+
   target.innerHTML =
    "<p class='text-sm text-red-600 py-3'>Gagal memuat artikel: "+
    escapeHTML(error.message)+"</p>";
@@ -551,7 +625,11 @@ function renderPendingArticle(a){
    <strong>${escapeHTML(a.judul)}</strong>
    <span class="text-xs text-amber-700 font-semibold">MENUNGGU</span>
   </div>
-  <p class="text-xs text-slate-500">${escapeHTML(a.kategori)} · ${escapeHTML(a.penulis)}</p>
+
+  <p class="text-xs text-slate-500">
+   ${escapeHTML(a.kategori)} · ${escapeHTML(a.penulis)}
+  </p>
+
   <div class="flex flex-wrap gap-2">
    <button data-action="approve" data-id="${escapeHTML(a.id)}" class="bg-emerald-700 text-white px-3 py-2 rounded text-xs">Setujui & Terbitkan</button>
    <button data-action="edit" data-id="${escapeHTML(a.id)}" class="bg-slate-200 px-3 py-2 rounded text-xs">Edit</button>
@@ -568,7 +646,12 @@ function renderPublishedArticle(a){
    <strong>${escapeHTML(a.judul || a.title || "Tanpa Judul")}</strong>
    <span class="text-xs text-emerald-700 font-semibold">TERBIT</span>
   </div>
-  <p class="text-xs text-slate-500">${escapeHTML(a.kategori || a.category || "Berita")} · ${escapeHTML(a.penulis || a.author || "Redaksi")}</p>
+
+  <p class="text-xs text-slate-500">
+   ${escapeHTML(a.kategori || a.category || "Berita")} ·
+   ${escapeHTML(a.penulis || a.author || "Redaksi")}
+  </p>
+
   <div class="flex flex-wrap gap-2">
    <button data-action="edit" data-id="${escapeHTML(a.id)}" class="bg-slate-200 px-3 py-2 rounded text-xs">Edit</button>
    <button data-action="delete" data-id="${escapeHTML(a.id)}" class="text-red-600 px-3 py-2 text-xs">Hapus</button>
@@ -578,8 +661,11 @@ function renderPublishedArticle(a){
 
 /* TAMPILAN BERITA WARTAWAN */
 function renderOwnArticle(a){
- const status = a.status==="published" ? "TERBIT" :
-  a.status==="pending" ? "MENUNGGU PERSETUJUAN" : "STATUS LAMA";
+ const status = a.status==="published"
+  ? "TERBIT"
+  : a.status==="pending"
+   ? "MENUNGGU PERSETUJUAN"
+   : "STATUS LAMA";
 
  return `
  <div class="py-4 space-y-2">
@@ -587,9 +673,14 @@ function renderOwnArticle(a){
    <strong>${escapeHTML(a.judul || "Tanpa Judul")}</strong>
    <span class="text-xs font-semibold text-emerald-700">${status}</span>
   </div>
-  <p class="text-xs text-slate-500">${escapeHTML(a.kategori || "Berita")}</p>
+
+  <p class="text-xs text-slate-500">
+   ${escapeHTML(a.kategori || "Berita")}
+  </p>
+
   ${a.status==="pending" ?
-   `<button data-action="edit" data-id="${escapeHTML(a.id)}" class="bg-slate-200 px-3 py-2 rounded text-xs">Edit Berita</button>` : ""}
+   `<button data-action="edit" data-id="${escapeHTML(a.id)}" class="bg-slate-200 px-3 py-2 rounded text-xs">Edit Berita</button>`
+   : ""}
  </div>`;
 }
 
@@ -601,6 +692,7 @@ document.addEventListener("click",async e=>{
  const action = button.dataset.action;
  const id = button.dataset.id;
  const article = articleCache.find(a=>a.id===id);
+
  if(!article) return;
 
  try{
@@ -608,7 +700,10 @@ document.addEventListener("click",async e=>{
    if(currentRole!=="admin") return;
    if(!confirm("Terbitkan berita ini?")) return;
 
-   await updateDoc(doc(db,"artikel",id),{status:"published"});
+   await updateDoc(doc(db,"artikel",id),{
+    status:"published"
+   });
+
    alert("Berita berhasil diterbitkan.");
    await loadAdminArticles();
   }
@@ -619,6 +714,7 @@ document.addEventListener("click",async e=>{
     alert("Anda hanya dapat mengedit berita sendiri yang masih menunggu persetujuan.");
     return;
    }
+
    startEdit(article);
   }
 
@@ -627,16 +723,18 @@ document.addEventListener("click",async e=>{
    if(!confirm("Yakin ingin menghapus berita ini?")) return;
 
    await deleteDoc(doc(db,"artikel",id));
+
    alert("Artikel berhasil dihapus.");
    await loadAdminArticles();
   }
+
  }catch(error){
   console.error("AKSI ARTIKEL:",error);
   alert("Aksi gagal: "+error.message);
  }
 });
 
-/* EDIT */
+/* EDIT BERITA */
 function startEdit(a){
  $("edit-id").value = a.id;
  $("title").value = a.judul || a.title || "";
@@ -672,10 +770,11 @@ function startEdit(a){
 
 $("cancel-edit").addEventListener("click",resetForm);
 
-/* PERIKSA KEGAGALAN INISIALISASI */
+/* PELAPORAN KESALAHAN APLIKASI */
 window.addEventListener("unhandledrejection",event=>{
  console.error("Kesalahan aplikasi:",event.reason);
 });
 </script>
+
 </body>
 </html>
