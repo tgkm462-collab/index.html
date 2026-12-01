@@ -1,463 +1,531 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kabar Aceh — Portal Berita, Sejarah & Khazanah</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#073b32">
+<meta name="description" content="Kabar Aceh - Portal berita dan informasi Aceh terkini, terpercaya, dan berimbang.">
+<title>Kabar Aceh | Berita Aceh Terkini</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{font-family:Arial,sans-serif;background:#f5f7f6;color:#172b27}
+.brand{background:#073b32}
+.green{color:#087b5b}
+.article-card{background:white;border:1px solid #e5e9e7;border-radius:14px;overflow:hidden;transition:.2s}
+.article-card:hover{transform:translateY(-3px);box-shadow:0 8px 25px #00000012}
+.article-card img{width:100%;height:190px;object-fit:cover;background:#e5e9e7}
+button{cursor:pointer}
+.prose{white-space:pre-wrap;line-height:1.8}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
 
-  <!-- Header -->
-  <header class="bg-emerald-900 text-white sticky top-0 z-20 shadow-md">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">KABAR ACEH</h1>
-          <span class="hidden sm:inline-block text-[10px] uppercase tracking-widest bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded font-semibold">
-            Portal Digital
-          </span>
-        </div>
-        <p class="text-xs text-emerald-200">Informasi Terkini &amp; Khazanah Aceh</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button
-          id="refresh-btn"
-          title="Muat ulang berita"
-          class="text-xs bg-emerald-950/80 hover:bg-emerald-950 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-700/60 transition"
-        >
-          Muat Ulang
-        </button>
-        <a
-          href="admin.html"
-          class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition shadow-sm"
-        >
-          Admin
-        </a>
-      </div>
+<body>
+
+<header class="brand text-white shadow">
+  <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight">KABAR ACEH</h1>
+      <p class="text-sm text-green-100">Berita Aceh, Suara Masyarakat</p>
     </div>
-
-    <!-- Filter Kategori -->
-    <nav class="bg-emerald-950/70 border-t border-emerald-800/70 px-4 py-2.5 overflow-x-auto">
-      <div class="max-w-4xl mx-auto flex gap-2 text-xs font-semibold" id="category-bar">
-        <button data-cat="Semua" class="cat-btn bg-white text-emerald-950 px-3.5 py-1.5 rounded-full shrink-0 shadow-sm transition">Semua</button>
-        <button data-cat="Berita" class="cat-btn text-emerald-100 hover:bg-emerald-800 px-3.5 py-1.5 rounded-full shrink-0 transition">Berita</button>
-        <button data-cat="Sejarah" class="cat-btn text-emerald-100 hover:bg-emerald-800 px-3.5 py-1.5 rounded-full shrink-0 transition">Sejarah</button>
-        <button data-cat="Budaya" class="cat-btn text-emerald-100 hover:bg-emerald-800 px-3.5 py-1.5 rounded-full shrink-0 transition">Budaya</button>
-        <button data-cat="Opini" class="cat-btn text-emerald-100 hover:bg-emerald-800 px-3.5 py-1.5 rounded-full shrink-0 transition">Opini</button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Banner Offline -->
-  <div id="offline-banner" class="hidden bg-amber-100 border-b border-amber-300 text-amber-900 text-xs text-center py-2 px-4 font-medium">
-    Koneksi internet terputus. Sebagian data mungkin tidak terbaru.
+    <a href="admin.html" class="bg-white text-green-900 px-4 py-2 rounded-lg font-bold text-sm">Login Redaksi</a>
   </div>
 
-  <!-- Konten Utama -->
-  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-1">
-    <!-- Kolom Pencarian -->
-    <div id="search-box" class="mb-5">
-      <input
-        type="search"
-        id="search-input"
-        placeholder="Cari judul, penulis, atau isi artikel..."
-        class="w-full bg-white border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 focus:outline-none rounded-xl px-4 py-2.5 text-sm shadow-sm transition"
-      />
+  <nav class="border-t border-white/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex gap-5 text-sm font-semibold overflow-x-auto">
+      <button onclick="filterCategory('Semua')">Beranda</button>
+      <button onclick="filterCategory('Aceh')">Aceh</button>
+      <button onclick="filterCategory('Nasional')">Nasional</button>
+      <button onclick="filterCategory('Politik')">Politik</button>
+      <button onclick="filterCategory('Ekonomi')">Ekonomi</button>
+      <button onclick="filterCategory('Pendidikan')">Pendidikan</button>
+      <button onclick="filterCategory('Syariat')">Syariat</button>
     </div>
+  </nav>
+</header>
 
-    <!-- Berita Utama (Headline) -->
-    <section id="headline-section" class="hidden mb-6"></section>
+<main class="max-w-6xl mx-auto px-4 py-6">
 
-    <!-- Daftar Berita -->
-    <div id="news-list" class="space-y-4">
-      <p class="text-center text-slate-500 py-12 text-sm">Memuat berita...</p>
+  <section class="mb-6">
+    <div class="brand text-white rounded-2xl p-6 md:p-9">
+      <p class="text-green-200 text-sm font-bold mb-2">PORTAL BERITA INDEPENDEN</p>
+      <h2 class="text-3xl md:text-4xl font-extrabold mb-3">Informasi Terpercaya dari Aceh</h2>
+      <p class="text-green-100">Menyajikan informasi aktual, berimbang, dan bertanggung jawab.</p>
     </div>
+  </section>
 
-    <!-- Tampilan Baca Artikel Lengkap -->
-    <div id="detail-wrapper" class="hidden space-y-6">
-      <article id="article-detail" class="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
-        <div class="flex justify-between items-center gap-2 pb-4 mb-5 border-b border-slate-100">
-          <button id="back-btn" class="text-sm text-emerald-700 hover:text-emerald-800 font-semibold transition">
-            &larr; Kembali ke Daftar Berita
-          </button>
-          <button id="share-btn" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-3.5 py-1.5 rounded-lg transition">
-            Bagikan Artikel
-          </button>
-        </div>
-        <p id="share-feedback" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-4 hidden"></p>
+  <section class="flex flex-col md:flex-row gap-3 mb-6">
+    <input
+      id="searchInput"
+      type="search"
+      placeholder="Cari berita..."
+      class="flex-1 p-3 rounded-xl border border-gray-300 outline-none focus:border-green-700"
+    >
+    <button
+      onclick="loadArticles()"
+      class="brand text-white rounded-xl px-6 py-3 font-bold"
+    >Muat Ulang</button>
+  </section>
 
-        <div>
-          <span id="detail-cat" class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-md"></span>
-        </div>
-        <h2 id="detail-title" class="text-2xl sm:text-3xl font-extrabold mt-3 mb-2 text-slate-900 leading-snug"></h2>
-        <p id="detail-meta" class="text-xs text-slate-500 mb-6"></p>
-
-        <img
-          id="detail-img"
-          class="w-full max-h-96 object-cover rounded-xl mb-6 hidden bg-slate-100 border border-slate-100"
-          alt="Gambar Berita"
-          referrerpolicy="no-referrer"
-          onerror="this.classList.add('hidden')"
-        />
-
-        <div id="detail-body" class="max-w-none text-slate-700 leading-relaxed whitespace-pre-line text-sm sm:text-base"></div>
-      </article>
-
-      <!-- Artikel Terkait -->
-      <section id="related-section" class="hidden">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Artikel Terkait</h3>
-        <div id="related-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-      </section>
+  <section class="mb-5 flex justify-between items-center">
+    <div>
+      <h2 class="text-2xl font-bold">Berita Terbaru</h2>
+      <p class="text-sm text-gray-500">Informasi pilihan redaksi Kabar Aceh</p>
     </div>
-  </main>
+    <span id="articleCount" class="text-sm text-gray-500"></span>
+  </section>
 
-  <footer class="border-t border-slate-200 bg-white py-5 px-4 text-center text-xs text-slate-500">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-      <span><strong class="text-slate-700">KABAR ACEH</strong> &bull; Informasi Terkini &amp; Khazanah Aceh</span>
-      <span>Redaksi Digital</span>
-    </div>
-  </footer>
+  <div id="message" class="bg-white rounded-xl p-5 text-center text-gray-500">
+    Memuat berita...
+  </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getFirestore, collection, query, orderBy, getDocs, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+  <section id="articleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAuuS4oDaeaHuvnmFYw_tdDg9ATrv3ad-8",
-      authDomain: "kabar-aceh.firebaseapp.com",
-      projectId: "kabar-aceh",
-      storageBucket: "kabar-aceh.firebasestorage.app",
-      messagingSenderId: "94502855015",
-      appId: "1:94502855015:web:86ea7958d0dc7605ca0fc2",
-      measurementId: "G-N9SB7GF5WS"
-    };
+  <section id="detail" class="hidden bg-white rounded-2xl p-5 md:p-8 mt-6">
+    <button onclick="closeDetail()" class="text-green-800 font-bold mb-5">
+      ← Kembali ke berita
+    </button>
+    <div id="detailContent"></div>
+  </section>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+</main>
 
-    let allArticles = [];
-    let activeArticle = null;
-    let activeCategory = "Semua";
-    let searchQuery = "";
-    const viewedInSession = new Set();
+<footer class="brand text-white mt-12">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="font-extrabold text-xl mb-2">KABAR ACEH</h2>
+    <p class="text-green-100 text-sm">Portal informasi dan berita Aceh.</p>
+    <p class="text-green-200 text-xs mt-5">
+      © <span id="year"></span> Kabar Aceh. Hak cipta dilindungi.
+    </p>
+  </div>
+</footer>
 
-    const newsListEl = document.getElementById("news-list");
-    const headlineSectionEl = document.getElementById("headline-section");
-    const detailWrapperEl = document.getElementById("detail-wrapper");
-    const searchBoxEl = document.getElementById("search-box");
-    const searchInputEl = document.getElementById("search-input");
-    const offlineBannerEl = document.getElementById("offline-banner");
-    const shareFeedbackEl = document.getElementById("share-feedback");
-    const relatedSectionEl = document.getElementById("related-section");
-    const relatedListEl = document.getElementById("related-list");
+<script type="module">
 
-    function updateNetworkStatus() {
-      if (navigator.onLine) {
-        offlineBannerEl.classList.add("hidden");
-      } else {
-        offlineBannerEl.classList.remove("hidden");
-      }
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+/* PERTAHANKAN FIREBASE CONFIG ASLI DARI KODE LAMA ANDA */
+const firebaseConfig = {
+  apiKey: "GANTI_DENGAN_API_KEY_ASLI",
+  authDomain: "kabar-aceh.firebaseapp.com",
+  projectId: "kabar-aceh",
+  storageBucket: "GANTI_DENGAN_STORAGE_BUCKET_ASLI",
+  messagingSenderId: "GANTI_DENGAN_SENDER_ID_ASLI",
+  appId: "GANTI_DENGAN_APP_ID_ASLI"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let articles = [];
+let activeCategory = "Semua";
+
+/* NORMALISASI DATA BERITA LAMA DAN BARU */
+function normalizeArticle(snap){
+
+  const d = snap.data();
+
+  return {
+    id: snap.id,
+    judul: d.judul || d.title || "Tanpa Judul",
+    kategori: d.kategori || d.category || "Berita",
+    penulis: d.penulis || d.author || "Redaksi",
+    konten: d.konten || d.content || "",
+    imageUrl: d.imageUrl || "",
+    createdAt: d.createdAt || null,
+
+    // Dokumen lama tanpa status tetap dianggap terbit.
+    status: d.status || "published"
+  };
+}
+
+/* FORMAT TANGGAL */
+function safeDate(value){
+
+  if(!value) return "Tanggal tidak tersedia";
+
+  try{
+
+    const date = value.toDate
+      ? value.toDate()
+      : new Date(value);
+
+    if(isNaN(date.getTime())){
+      return "Tanggal tidak tersedia";
     }
 
-    window.addEventListener("online", updateNetworkStatus);
-    window.addEventListener("offline", updateNetworkStatus);
-    updateNetworkStatus();
+    return date.toLocaleDateString("id-ID",{
+      day:"numeric",
+      month:"long",
+      year:"numeric"
+    });
 
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+  }catch(error){
 
-    function getValidImageUrl(url) {
-      if (!url || typeof url !== "string") return "";
-      const cleanUrl = url.trim();
-      const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
-      }
-      if (
-        cleanUrl.startsWith("https://") ||
-        cleanUrl.startsWith("http://") ||
-        cleanUrl.startsWith("data:image/")
-      ) {
-        return cleanUrl;
-      }
-      return "";
-    }
+    return "Tanggal tidak tersedia";
 
-    function estimateReadTime(text = "") {
-      const words = text.trim().split(/\s+/).filter(Boolean).length;
-      const minutes = Math.max(1, Math.ceil(words / 200));
-      return `${minutes} menit baca`;
-    }
+  }
+}
 
-    function formatShortDate(createdAt) {
-      if (!createdAt?.toDate) return "";
-      return createdAt.toDate().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
-    }
+/* PENGAMAN TEKS HTML */
+function escapeHTML(value){
 
-    function formatLongDate(createdAt) {
-      if (!createdAt?.toDate) return "";
-      return createdAt.toDate().toLocaleDateString("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-    }
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
 
-    function isPublished(art) {
-      return (art.status || "published") === "published";
-    }
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
 
-    async function loadArticles(openIdFromUrl = "") {
-      headlineSectionEl.classList.add("hidden");
-      newsListEl.innerHTML = `<p class="text-center text-slate-500 py-12 text-sm">Memuat berita...</p>`;
-      try {
-        const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
-        const snapshot = await getDocs(q);
-        allArticles = snapshot.docs
-          .map(doc => ({ id: doc.id, ...doc.data() }))
-          .filter(isPublished);
+  })[c]);
 
-        if (openIdFromUrl && allArticles.some(a => a.id === openIdFromUrl)) {
-          window.openArticle(openIdFromUrl, false);
-        } else {
-          renderList();
-        }
-      } catch {
-        newsListEl.innerHTML = `<p class="text-red-600 text-center py-8 text-sm">Gagal memuat berita. Silakan coba beberapa saat lagi.</p>`;
-      }
-    }
+}
 
-    function renderRelatedArticles(currentArt) {
-      const related = allArticles
-        .filter(item => item.id !== currentArt.id && (item.category || "Berita") === (currentArt.category || "Berita"))
-        .slice(0, 3);
+/* VALIDASI GAMBAR */
+function validImage(url){
 
-      if (related.length === 0) {
-        relatedSectionEl.classList.add("hidden");
-        relatedListEl.innerHTML = "";
-        return;
-      }
+  if(typeof url !== "string") return "";
 
-      relatedSectionEl.classList.remove("hidden");
-      relatedListEl.innerHTML = related.map(art => {
-        const dateStr = formatShortDate(art.createdAt);
-        const imgSrc = getValidImageUrl(art.imageUrl);
-        return `
-          <div onclick="openArticle('${escapeHtml(art.id)}')" class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 hover:border-emerald-500 cursor-pointer transition flex flex-col justify-between gap-2.5">
-            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" onerror="this.style.display='none'" referrerpolicy="no-referrer" class="w-full h-28 object-cover rounded-lg bg-slate-100" alt="${escapeHtml(art.title || "Gambar artikel")}">` : ""}
-            <div>
-              <p class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug">${escapeHtml(art.title || "")}</p>
-              ${dateStr ? `<span class="text-[11px] text-slate-400 mt-1 inline-block">${escapeHtml(dateStr)}</span>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+  try{
 
-    function renderHeadline(art) {
-      const dateStr = formatShortDate(art.createdAt);
-      const readTime = estimateReadTime(art.content || "");
-      const viewsCount = Number(art.views || 0);
-      const imgSrc = getValidImageUrl(art.imageUrl);
+    const u = new URL(url);
 
-      headlineSectionEl.classList.remove("hidden");
-      headlineSectionEl.innerHTML = `
-        <div onclick="openArticle('${escapeHtml(art.id)}')" class="bg-white rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-600 cursor-pointer transition overflow-hidden">
-          ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" onerror="this.style.display='none'" referrerpolicy="no-referrer" class="w-full h-52 sm:h-64 object-cover bg-slate-100" alt="${escapeHtml(art.title || "Berita utama")}">` : ""}
-          <div class="p-5 sm:p-6">
-            <div class="flex flex-wrap items-center gap-2 text-xs mb-2">
-              <span class="bg-emerald-800 text-white font-bold px-2.5 py-0.5 rounded uppercase tracking-wider text-[10px]">Utama</span>
-              <span class="font-semibold text-emerald-700">${escapeHtml(art.category || "Berita")}</span>
-              ${dateStr ? `<span class="text-slate-400">&bull; ${escapeHtml(dateStr)}</span>` : ""}
-              <span class="text-slate-400">&bull; ${escapeHtml(readTime)}</span>
-              ${viewsCount > 0 ? `<span class="text-slate-400">&bull; ${viewsCount}x dibaca</span>` : ""}
-            </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug mb-2">${escapeHtml(art.title || "")}</h2>
-            <p class="text-sm text-slate-600 line-clamp-3 leading-relaxed">${escapeHtml(art.content || "")}</p>
-          </div>
-        </div>
-      `;
-    }
+    return u.protocol === "https:" ? url : "";
 
-    function renderList() {
-      activeArticle = null;
-      detailWrapperEl.classList.add("hidden");
-      newsListEl.classList.remove("hidden");
-      searchBoxEl.classList.remove("hidden");
+  }catch(error){
 
-      const keyword = searchQuery.trim().toLowerCase();
-      const filtered = allArticles.filter(item => {
-        const matchCat = activeCategory === "Semua" || item.category === activeCategory;
-        const matchSearch =
-          !keyword ||
-          (item.title || "").toLowerCase().includes(keyword) ||
-          (item.author || "").toLowerCase().includes(keyword) ||
-          (item.content || "").toLowerCase().includes(keyword);
-        return matchCat && matchSearch;
+    return "";
+
+  }
+
+}
+
+/* FILTER KATEGORI */
+window.filterCategory = function(category){
+
+  activeCategory = category;
+
+  renderArticles();
+
+};
+
+/* MEMUAT BERITA FIRESTORE */
+window.loadArticles = async function(){
+
+  const message = document.getElementById("message");
+  const grid = document.getElementById("articleGrid");
+
+  message.textContent = "Memuat berita...";
+  message.classList.remove("hidden");
+
+  grid.innerHTML = "";
+
+  try{
+
+    // Menggunakan koleksi lama yang sudah berisi berita.
+    const snapshot = await getDocs(
+      collection(db,"artikel")
+    );
+
+    articles = snapshot.docs
+
+      .map(normalizeArticle)
+
+      // Hanya berita terbit yang ditampilkan.
+      .filter(a => a.status === "published")
+
+      .sort((a,b)=>{
+
+        const ta = a.createdAt?.toMillis
+          ? a.createdAt.toMillis()
+          : 0;
+
+        const tb = b.createdAt?.toMillis
+          ? b.createdAt.toMillis()
+          : 0;
+
+        return tb-ta;
+
       });
 
-      if (filtered.length === 0) {
-        headlineSectionEl.classList.add("hidden");
-        headlineSectionEl.innerHTML = "";
-        newsListEl.innerHTML = `<p class="text-center text-slate-500 py-12 text-sm">Tidak ada artikel yang cocok dengan filter atau pencarian.</p>`;
-        return;
-      }
+    renderArticles();
 
-      let listItems = filtered;
-      if (activeCategory === "Semua" && !keyword && filtered.length > 0) {
-        renderHeadline(filtered[0]);
-        listItems = filtered.slice(1);
-      } else {
-        headlineSectionEl.classList.add("hidden");
-        headlineSectionEl.innerHTML = "";
-      }
+    // Buka berita jika URL memiliki ID artikel.
+    if(location.hash.startsWith("#berita-")){
 
-      if (listItems.length === 0) {
-        newsListEl.innerHTML = "";
-        return;
-      }
+      const id = decodeURIComponent(
+        location.hash.substring("#berita-".length)
+      );
 
-      newsListEl.innerHTML = listItems.map(art => {
-        const dateStr = formatShortDate(art.createdAt);
-        const readTime = estimateReadTime(art.content || "");
-        const viewsCount = Number(art.views || 0);
-        const imgSrc = getValidImageUrl(art.imageUrl);
-        return `
-          <div onclick="openArticle('${escapeHtml(art.id)}')" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-emerald-500 cursor-pointer transition flex gap-4 items-start">
-            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" onerror="this.style.display='none'" referrerpolicy="no-referrer" class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-xl flex-shrink-0 bg-slate-100" alt="${escapeHtml(art.title || "Gambar artikel")}">` : ""}
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2 text-xs mb-1">
-                <span class="font-semibold text-emerald-700">${escapeHtml(art.category || "Berita")}</span>
-                ${dateStr ? `<span class="text-slate-400">&bull; ${escapeHtml(dateStr)}</span>` : ""}
-                <span class="text-slate-400">&bull; ${escapeHtml(readTime)}</span>
-                ${viewsCount > 0 ? `<span class="text-slate-400">&bull; ${viewsCount}x dibaca</span>` : ""}
-              </div>
-              <h3 class="font-bold text-slate-900 line-clamp-2 mb-1 leading-snug">${escapeHtml(art.title || "")}</h3>
-              <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">${escapeHtml(art.content || "")}</p>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const found = articles.find(a=>a.id===id);
+
+      if(found) showDetail(found.id);
+
     }
 
-    window.openArticle = async (id, updateHash = true) => {
-      const art = allArticles.find(a => a.id === id);
-      if (!art) return;
+  }catch(error){
 
-      activeArticle = art;
-      shareFeedbackEl.classList.add("hidden");
+    console.error("Kesalahan Firebase:",error);
 
-      if (updateHash) {
-        history.replaceState(null, "", `#article=${encodeURIComponent(id)}`);
+    message.textContent =
+      "Berita belum dapat dimuat. Periksa Firebase Config, koneksi internet, dan aturan keamanan Firestore.";
+
+    message.classList.remove("hidden");
+
+  }
+
+};
+
+/* MENAMPILKAN DAFTAR BERITA */
+function renderArticles(){
+
+  const grid = document.getElementById("articleGrid");
+  const message = document.getElementById("message");
+
+  const search = document
+    .getElementById("searchInput")
+    .value
+    .trim()
+    .toLocaleLowerCase("id-ID");
+
+  const filtered = articles.filter(a=>{
+
+    const categoryOK =
+      activeCategory === "Semua" ||
+      a.kategori.toLocaleLowerCase("id-ID")
+        .includes(activeCategory.toLocaleLowerCase("id-ID"));
+
+    const text = (
+      a.judul+" "+
+      a.kategori+" "+
+      a.penulis+" "+
+      a.konten
+    ).toLocaleLowerCase("id-ID");
+
+    return categoryOK && text.includes(search);
+
+  });
+
+  document.getElementById("articleCount").textContent =
+    filtered.length+" berita";
+
+  grid.innerHTML = "";
+
+  if(filtered.length === 0){
+
+    message.textContent = "Belum ada berita yang sesuai.";
+    message.classList.remove("hidden");
+
+    return;
+
+  }
+
+  message.classList.add("hidden");
+
+  filtered.forEach(a=>{
+
+    const card = document.createElement("article");
+
+    card.className = "article-card";
+
+    const img = validImage(a.imageUrl);
+
+    card.innerHTML = `
+
+      ${
+        img
+        ? `<img src="${escapeHTML(img)}"
+             alt="${escapeHTML(a.judul)}"
+             loading="lazy">`
+
+        : `<div class="h-48 bg-gray-200 flex items-center justify-center text-gray-500">
+             KABAR ACEH
+           </div>`
       }
 
-      if (!viewedInSession.has(id)) {
-        viewedInSession.add(id);
-        art.views = Number(art.views || 0) + 1;
-        try {
-          await updateDoc(doc(db, "articles", id), { views: increment(1) });
-        } catch {
-          // Abaikan jika gagal menambah counter
-        }
-      }
+      <div class="p-5">
 
-      document.getElementById("detail-cat").textContent = art.category || "Berita";
-      document.getElementById("detail-title").textContent = art.title || "";
-      const dateStr = formatLongDate(art.createdAt);
-      const readTime = estimateReadTime(art.content || "");
-      const viewsCount = Number(art.views || 0);
-      const metaParts = [`Oleh ${art.author || "Redaksi"}`];
-      if (dateStr) metaParts.push(dateStr);
-      metaParts.push(readTime);
-      if (viewsCount > 0) metaParts.push(`${viewsCount}x dibaca`);
-      document.getElementById("detail-meta").textContent = metaParts.join(" • ");
+        <span class="text-xs font-bold green">
+          ${escapeHTML(a.kategori)}
+        </span>
 
-      const imgEl = document.getElementById("detail-img");
-      const imgSrc = getValidImageUrl(art.imageUrl);
-      if (imgSrc) {
-        imgEl.src = imgSrc;
-        imgEl.classList.remove("hidden");
-      } else {
-        imgEl.removeAttribute("src");
-        imgEl.classList.add("hidden");
-      }
+        <h3 class="text-lg font-bold mt-2 mb-3">
+          ${escapeHTML(a.judul)}
+        </h3>
 
-      document.getElementById("detail-body").textContent = art.content || "";
-      renderRelatedArticles(art);
+        <p class="text-sm text-gray-500 mb-3">
+          ${escapeHTML(a.penulis)} · ${safeDate(a.createdAt)}
+        </p>
 
-      headlineSectionEl.classList.add("hidden");
-      newsListEl.classList.add("hidden");
-      searchBoxEl.classList.add("hidden");
-      detailWrapperEl.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+        <p class="text-sm text-gray-600">
+          ${escapeHTML(a.konten.slice(0,135))}
+          ${a.konten.length>135?"...":""}
+        </p>
 
-    document.getElementById("share-btn").addEventListener("click", async () => {
-      if (!activeArticle) return;
-      const shareUrl = `${window.location.origin}${window.location.pathname}#article=${encodeURIComponent(activeArticle.id)}`;
-      const shareData = {
-        title: activeArticle.title || "Kabar Aceh",
-        text: `${activeArticle.title || "Kabar Aceh"} — Kabar Aceh`,
-        url: shareUrl
-      };
+        <button class="mt-4 text-green-800 font-bold text-sm">
+          Baca selengkapnya →
+        </button>
 
-      try {
-        if (navigator.share) {
-          await navigator.share(shareData);
-          shareFeedbackEl.textContent = "Tautan artikel berhasil dibagikan.";
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(shareUrl);
-          shareFeedbackEl.textContent = "Tautan artikel berhasil disalin ke papan klip.";
-        }
-        shareFeedbackEl.classList.remove("hidden");
-      } catch {
-        shareFeedbackEl.textContent = `Salin tautan ini: ${shareUrl}`;
-        shareFeedbackEl.classList.remove("hidden");
-      }
-    });
+      </div>
 
-    document.getElementById("back-btn").addEventListener("click", () => {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-      renderList();
-    });
+    `;
 
-    document.getElementById("refresh-btn").addEventListener("click", () => {
-      loadArticles(activeArticle?.id || "");
-    });
+    card.querySelector("button").addEventListener(
+      "click",
+      ()=>showDetail(a.id)
+    );
 
-    searchInputEl.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderList();
-    });
+    grid.appendChild(card);
 
-    document.querySelectorAll(".cat-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".cat-btn").forEach(b => {
-          b.classList.remove("bg-white", "text-emerald-950", "shadow-sm");
-          b.classList.add("text-emerald-100", "hover:bg-emerald-800");
+  });
+
+}
+
+/* DETAIL BERITA */
+function showDetail(id){
+
+  const a = articles.find(x=>x.id===id);
+
+  if(!a) return;
+
+  document.getElementById("articleGrid")
+    .classList.add("hidden");
+
+  document.getElementById("message")
+    .classList.add("hidden");
+
+  document.getElementById("detail")
+    .classList.remove("hidden");
+
+  const img = validImage(a.imageUrl);
+
+  document.getElementById("detailContent").innerHTML = `
+
+    <span class="text-sm font-bold green">
+      ${escapeHTML(a.kategori)}
+    </span>
+
+    <h1 class="text-3xl font-extrabold my-4">
+      ${escapeHTML(a.judul)}
+    </h1>
+
+    <p class="text-sm text-gray-500 mb-5">
+      ${escapeHTML(a.penulis)} · ${safeDate(a.createdAt)}
+    </p>
+
+    ${
+      img
+      ? `<img src="${escapeHTML(img)}"
+           class="w-full max-h-96 object-cover rounded-xl mb-6"
+           alt="${escapeHTML(a.judul)}">`
+      : ""
+    }
+
+    <div class="prose text-gray-800">
+      ${escapeHTML(a.konten)}
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+
+      <button id="shareBtn"
+        class="bg-green-800 text-white px-5 py-3 rounded-lg">
+        Bagikan berita
+      </button>
+
+    </div>
+
+  `;
+
+  document.getElementById("shareBtn").onclick = async ()=>{
+
+    const url =
+      location.href.split("#")[0] +
+      "#berita-" +
+      encodeURIComponent(a.id);
+
+    if(navigator.share){
+
+      try{
+
+        await navigator.share({
+          title:a.judul,
+          text:a.judul,
+          url:url
         });
-        btn.classList.add("bg-white", "text-emerald-950", "shadow-sm");
-        btn.classList.remove("text-emerald-100", "hover:bg-emerald-800");
-        activeCategory = btn.dataset.cat;
-        renderList();
-      });
-    });
 
-    const initialHashMatch = window.location.hash.match(/^#article=(.+)$/);
-    const initialArticleId = initialHashMatch ? decodeURIComponent(initialHashMatch[1]) : "";
-    loadArticles(initialArticleId);
-  </script>
+      }catch(error){}
+
+    }else{
+
+      try{
+
+        await navigator.clipboard.writeText(url);
+
+        alert("Tautan berhasil disalin.");
+
+      }catch(error){
+
+        alert(url);
+
+      }
+
+    }
+
+  };
+
+  history.replaceState(
+    null,
+    "",
+    location.pathname + location.search +
+    "#berita-"+encodeURIComponent(id)
+  );
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+}
+
+/* KEMBALI KE DAFTAR BERITA */
+window.closeDetail = function(){
+
+  document.getElementById("detail")
+    .classList.add("hidden");
+
+  document.getElementById("articleGrid")
+    .classList.remove("hidden");
+
+  history.replaceState(
+    null,
+    "",
+    location.pathname + location.search
+  );
+
+  renderArticles();
+
+};
+
+/* PENCARIAN LANGSUNG */
+document.getElementById("searchInput")
+  .addEventListener("input",renderArticles);
+
+/* TAHUN FOOTER */
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+/* JALANKAN */
+await loadArticles();
+
+</script>
+
 </body>
 </html>
