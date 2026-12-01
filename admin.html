@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Kabar Aceh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans">
+
+  <header class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center">
+    <h1 class="font-bold">Admin Kabar Aceh</h1>
+    <div class="flex gap-3 text-xs">
+      <a href="index.html" class="underline text-slate-300">Lihat Web</a>
+      <button id="logout-btn" class="hidden text-red-400 font-semibold">Keluar</button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 py-6">
+    <!-- Form Login -->
+    <div id="login-box" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold mb-4">Masuk Redaksi</h2>
+      <form id="login-form" class="space-y-3">
+        <input type="email" id="email" placeholder="Email Admin" required class="w-full border p-2.5 rounded-lg text-sm" />
+        <input type="password" id="password" placeholder="Kata Sandi" required class="w-full border p-2.5 rounded-lg text-sm" />
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg text-sm">Masuk</button>
+      </form>
+      <p id="login-err" class="text-xs text-red-600 mt-2"></p>
+    </div>
+
+    <!-- Dashboard Tulis Berita -->
+    <div id="admin-panel" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-4">Terbitkan Artikel Baru</h2>
+        <form id="post-form" class="space-y-3">
+          <input type="text" id="title" placeholder="Judul Berita" required class="w-full border p-2.5 rounded-lg text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <select id="category" class="border p-2.5 rounded-lg text-sm bg-white">
+              <option value="Berita">Berita</option>
+              <option value="Sejarah">Sejarah</option>
+              <option value="Budaya">Budaya</option>
+              <option value="Opini">Opini</option>
+            </select>
+            <input type="text" id="author" placeholder="Nama Penulis" value="Redaksi" class="border p-2.5 rounded-lg text-sm" />
+          </div>
+          <input type="url" id="imageUrl" placeholder="URL Gambar Sampul (opsional, https://...)" class="w-full border p-2.5 rounded-lg text-sm" />
+          <textarea id="content" rows="7" placeholder="Isi lengkap berita..." required class="w-full border p-2.5 rounded-lg text-sm"></textarea>
+          <button type="submit" id="submit-btn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg text-sm">Terbitkan Sekarang</button>
+        </form>
+      </div>
+
+      <!-- Daftar Artikel Terbit -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <h3 class="font-bold mb-3">Artikel Terbit</h3>
+        <div id="admin-list" class="divide-y text-sm"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAuuS4oDaeaHuvnmFYw_tdDg9ATrv3ad-8",
+      authDomain: "kabar-aceh.firebaseapp.com",
+      projectId: "kabar-aceh",
+      storageBucket: "kabar-aceh.firebasestorage.app",
+      messagingSenderId: "94502855015",
+      appId: "1:94502855015:web:86ea7958d0dc7605ca0fc2",
+      measurementId: "G-N9SB7GF5WS"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("login-box");
+    const adminPanel = document.getElementById("admin-panel");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginBox.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        loadAdminArticles();
+      } else {
+        loginBox.classList.remove("hidden");
+        adminPanel.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("email").value, document.getElementById("password").value);
+      } catch (err) {
+        document.getElementById("login-err").textContent = "Login gagal: " + err.message;
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+
+    document.getElementById("post-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Menerbitkan...";
+
+      try {
+        await addDoc(collection(db, "articles"), {
+          title: document.getElementById("title").value,
+          category: document.getElementById("category").value,
+          author: document.getElementById("author").value,
+          imageUrl: document.getElementById("imageUrl").value.trim(),
+          content: document.getElementById("content").value,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        alert("Berita berhasil diterbitkan!");
+        loadAdminArticles();
+      } catch (err) {
+        alert("Gagal menerbitkan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Terbitkan Sekarang";
+      }
+    });
+
+    async function loadAdminArticles() {
+      const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      const listEl = document.getElementById("admin-list");
+      listEl.innerHTML = snap.docs.map(d => {
+        const data = d.data();
+        return `
+          <div class="py-2.5 flex justify-between items-center gap-2">
+            <div>
+              <p class="font-semibold">${data.title}</p>
+              <span class="text-xs text-slate-400">${data.category}</span>
+            </div>
+            <button onclick="removeArticle('${d.id}')" class="text-xs text-red-600 hover:underline px-2 py-1">Hapus</button>
+          </div>
+        `;
+      }).join("") || "<p class='text-slate-400 py-2'>Belum ada artikel.</p>";
+    }
+
+    window.removeArticle = async (id) => {
+      if (!confirm("Hapus artikel ini?")) return;
+      await deleteDoc(doc(db, "articles", id));
+      loadAdminArticles();
+    };
+  </script>
+</body>
+</html>
